@@ -21,6 +21,37 @@
 </header>
 
 <main>
+  <!-- Required install (phones opened in a browser) -->
+  <section id="screenInstall" class="screen hidden">
+    <img src="icons/icon-192.png" alt="" class="inst-icon">
+    <h1>Install SFM Receipts</h1>
+    <p class="sub">SFM Receipts has to be installed on your phone before you can use it.  Once installed, it opens from its own icon and works even with no signal.</p>
+
+    <div id="instAndroid" class="hidden">
+      <button id="btnInstall" class="primary hidden">Install app</button>
+      <div id="instAndroidManual" class="inst-card hidden">
+        <div class="inst-step"><span class="inst-n">1</span><span>Tap the menu button <span class="key">&#8942;</span> at the top right of Chrome.</span></div>
+        <div class="inst-step"><span class="inst-n">2</span><span>Tap <b>Install app</b> (or <b>Add to Home screen</b>).</span></div>
+        <div class="inst-step"><span class="inst-n">3</span><span>Open <b>SFM Receipts</b> from your home screen.</span></div>
+      </div>
+      <p id="instAndroidNote" class="hint"></p>
+    </div>
+
+    <div id="instIos" class="hidden">
+      <p id="instIosSafari" class="warn hidden">Open this page in <b>Safari</b> first.  Copy the address <b>receipts.sfmerch.com</b> and paste it into Safari, then follow these steps.</p>
+      <div class="inst-card">
+        <div class="inst-step"><span class="inst-n">1</span><span>Tap the <b>Share</b> button
+          <svg class="inst-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="#1a73e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5v10h14V11h-1" fill="none" stroke="#1a73e8" stroke-width="2" stroke-linejoin="round"/></svg>
+          at the bottom of the screen (on some iPhones it's at the top, or behind the <b>&middot;&middot;&middot;</b> button).</span></div>
+        <div class="inst-step"><span class="inst-n">2</span><span>Scroll down and tap <b>Add to Home Screen</b>
+          <svg class="inst-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="#1f2a37" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="#1f2a37" stroke-width="2" stroke-linecap="round"/></svg>,
+          then tap <b>Add</b>.</span></div>
+        <div class="inst-step"><span class="inst-n">3</span><span>Open <b>SFM Receipts</b> from your home screen.</span></div>
+      </div>
+    </div>
+    <p class="hint" style="margin-top:18px">Already installed?  Close this and open <b>SFM Receipts</b> from your home screen instead.</p>
+  </section>
+
   <!-- Login -->
   <section id="screenLogin" class="screen hidden">
     <h1>Sign in</h1>
@@ -38,9 +69,10 @@
     <p id="myCar" class="sub"></p>
     <button id="btnGas" class="big gas">Gas</button>
     <button id="btnPurchase" class="big purchase">Purchase</button>
+    <button id="btnMyStatus" class="secondary status-btn hidden">My Receipt Status<span id="statusDot" class="dot hidden" aria-label="New"></span></button>
     <div id="mgmtNav" class="mgmt-nav hidden">
       <div class="mgmt-title">SFM Management</div>
-      <button class="secondary" id="btnOpenItems">Open Items</button>
+      <button class="secondary" id="btnOpenItems">To-Do List (Open Items)</button>
       <button class="secondary" id="btnSearch">Find a Receipt</button>
       <button class="secondary" id="btnImport">Import Card Statement</button>
       <button class="secondary" id="btnCompliance">Receipt Compliance</button>
@@ -49,12 +81,17 @@
       <button class="secondary" id="btnCatchup">Catch-up Entry (old receipts)</button>
     </div>
     <p id="queueInfo" class="queue hidden"></p>
-    <div id="myCompliance" class="mycomp hidden"></div>
-    <div id="installTip" class="tip hidden"></div>
+    <div id="myMissing" class="mycomp hidden"></div>
     <p class="foot">
       <span id="sessionInfo"></span><br>
       <a href="#" id="lnkLogout">Sign out</a>
     </p>
+  </section>
+
+  <!-- My Receipt Status (employee) -->
+  <section id="screenStatus" class="screen hidden">
+    <div class="topline"><h1 id="statusTitle">My Receipt Status</h1><button class="change" data-back>&larr; Back</button></div>
+    <div id="statusBody" class="mycomp"></div>
   </section>
 
   <!-- Gas -->
@@ -81,6 +118,12 @@
       <p id="pumpSum" class="split-left"></p>
       <button class="change" id="btnAddPump">+ Add another pump receipt</button>
       <p class="hint" id="pumpHint">Pump stopped at its limit?  Add each pump receipt here, with one odometer photo below.</p>
+
+      <div id="gasExtrasOffer"></div>
+      <div id="gasExtras"></div>
+      <p id="gasExtrasSum" class="split-left"></p>
+      <button class="change" id="btnGasExtra">+ Something else on this receipt</button>
+      <p class="hint">Car wash, a quart of oil, a drink or anything else paid for on the same receipt as the gas.</p>
     </div>
 
     <div class="step">
@@ -92,6 +135,25 @@
       <button class="photo-btn" data-photo="odometer">Take photo</button>
       <img id="odometerThumb" class="thumb hidden" alt="">
       <div class="reading" data-field="odometer" data-label="Odometer"></div>
+    </div>
+
+    <div class="step hidden" id="oilStep">
+      <div class="step-title">3.  Oil check</div>
+      <p class="hint" id="oilWhy"></p>
+      <p class="oil-howto">Wipe the dipstick, dip it all the way in, then snap.</p>
+      <button class="photo-btn" data-photo="dipstick" id="btnDipstick" disabled>Take dipstick photo</button>
+      <p class="hint" id="oilLocked">Take the pump photo first.  That gives the oil a few minutes to drain down.</p>
+      <img id="dipstickThumb" class="thumb hidden" alt="">
+      <label>Did you add oil?</label>
+      <div class="choice-row">
+        <label class="inl"><input type="radio" name="oilAdded" value="no" style="width:auto"> No</label>
+        <label class="inl"><input type="radio" name="oilAdded" value="yes" style="width:auto"> Yes</label>
+      </div>
+      <div id="oilQtyWrap" class="hidden">
+        <label for="oilQty">How much? (quarts)</label>
+        <input id="oilQty" inputmode="decimal" placeholder="e.g. 1">
+        <p class="hint">Put the oil on this receipt with <b>+ Something else on this receipt</b> above, or keep its receipt for a <b>Purchase</b> entry.</p>
+      </div>
     </div>
 
     <p id="gasMsg" class="msg"></p>
@@ -106,13 +168,16 @@
     <button class="primary" data-back>Done</button>
   </section>
 
-  <!-- SFM Management: Open Items -->
+  <!-- SFM Management: To-do list -->
   <section id="screenOpen" class="screen hidden wide">
-    <div class="topline"><h1>Open Items</h1><button class="change" data-back>&larr; Back</button></div>
+    <div class="topline"><h1>To-Do List</h1><button class="change" data-back>&larr; Back</button></div>
+    <div class="tabs">
+      <button class="tab active" data-tab="missing">Missing Receipts <span id="tabMissingN" class="tab-n"></span></button>
+      <button class="tab" data-tab="review">Needs Review <span id="tabReviewN" class="tab-n"></span></button>
+    </div>
     <p id="openSummary" class="sub"></p>
     <div class="toolbar">
-      <select id="openFilter"><option value="">Red and yellow</option><option value="red">Red only (missing)</option><option value="yellow">Yellow only (late)</option></select>
-      <input id="openWho" placeholder="Filter by name">
+      <select id="openWho"><option value="">All cardholders</option></select>
       <button class="secondary small" id="btnOpenRefresh">Refresh</button>
     </div>
     <div id="openList"></div>
@@ -123,14 +188,63 @@
     <div class="topline"><h1>Find a Receipt</h1><button class="change" data-back>&larr; Back</button></div>
     <div class="toolbar">
       <input id="sAmount" inputmode="decimal" placeholder="Exact amount, e.g. 51.92">
-      <input id="sText" placeholder="Store, merchant or note">
-      <input id="sWho" placeholder="Cardholder first name">
+      <input id="sText" placeholder="Store, merchant, note or card last 4">
+      <select id="sWho"><option value="">Any cardholder</option></select>
       <label class="inl">From <input id="sFrom" type="date"></label>
       <label class="inl">To <input id="sTo" type="date"></label>
       <button class="primary small" id="btnDoSearch">Search</button>
     </div>
     <p id="searchMsg" class="sub"></p>
     <div id="searchResults"></div>
+  </section>
+
+  <!-- SFM Management: Edit a receipt -->
+  <section id="screenEdit" class="screen hidden wide">
+    <div class="topline"><h1>Edit Receipt</h1><button class="change" id="btnEditBack">&larr; Back to results</button></div>
+    <p id="editHead" class="sub"></p>
+    <div class="edit-grid">
+      <div class="edit-col">
+        <div class="step">
+          <div class="step-title">Photos</div>
+          <div id="editPhotos" class="edit-photos"></div>
+          <button class="secondary small" id="btnEditReceiptPhoto">Replace receipt photo</button>
+          <button class="secondary small hidden" id="btnEditOdoPhoto">Replace odometer photo</button>
+          <div id="editPages" class="pages hidden"></div>
+          <p class="hint">The old photo is kept in the Replaced folder, never deleted.</p>
+        </div>
+        <div class="step">
+          <div class="step-title">Card charge</div>
+          <div id="editCharge"></div>
+          <div id="editCandidates"></div>
+        </div>
+      </div>
+      <div class="edit-col">
+        <div class="step">
+          <div class="step-title">Details</div>
+          <label>Amount ($)</label><input id="eTotal" inputmode="decimal">
+          <div id="eGasFields">
+            <label>Vehicle</label><select id="eCar"></select>
+            <input id="eOtherCar" class="hidden" placeholder="Describe the vehicle (e.g. Avis rental)">
+            <div class="cu-row">
+              <div><label>Gallons</label><input id="eGallons" inputmode="decimal"></div>
+              <div><label>Mileage</label><input id="eMileage" inputmode="numeric"></div>
+            </div>
+          </div>
+          <div id="eOtherFields">
+            <label>Category</label><select id="eCategory"></select>
+          </div>
+          <div id="eParts"></div>
+          <button class="change" id="btnEAddPart">+ Add a part</button>
+          <p id="ePartsLeft" class="split-left"></p>
+          <label>Note</label><input id="eNote">
+        </div>
+        <p id="editMsg" class="msg"></p>
+        <div class="cu-actions">
+          <button class="primary small" id="btnEditSave">Save changes</button>
+          <button class="secondary small danger" id="btnEditDelete">Delete entry</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- SFM Management: Import -->
@@ -162,28 +276,49 @@
       <select id="cuMonth"></select>
       <label class="inl"><input type="checkbox" id="cuOpenOnly" checked style="width:auto"> Only charges still needing a receipt</label>
     </div>
+    <div class="toolbar">
+      <input id="cuJump" inputmode="decimal" placeholder="Jump to amount, e.g. 51.92" style="width:220px">
+      <button class="secondary small" id="btnCuJump">Go</button>
+      <button class="change hidden" id="btnCuJumpClear">Back to the list</button>
+    </div>
     <p id="cuProgress" class="sub"></p>
     <div id="cuCard" class="cu-card hidden">
       <div class="cu-pos" id="cuPos"></div>
       <div class="cu-charge" id="cuCharge"></div>
-      <div class="cu-kind">
-        <label class="inl"><input type="radio" name="cuKind" value="Gas" style="width:auto"> Gas</label>
-        <label class="inl"><input type="radio" name="cuKind" value="Other" style="width:auto"> Purchase</label>
-      </div>
-      <button class="photo-btn" id="btnCuPhoto">Photo / scan of receipt</button>
-      <img id="cuThumb" class="thumb hidden" alt="">
-      <p id="cuAi" class="cu-ai"></p>
-      <div id="cuGas" class="cu-fields">
-        <label>Vehicle</label><select id="cuCar"></select>
-        <input id="cuOtherCar" class="hidden" placeholder="Describe the vehicle (e.g. Avis rental)">
-        <div class="cu-row">
-          <div><label>Gallons</label><input id="cuGallons" inputmode="decimal"></div>
-          <div><label>Mileage (written on receipt)</label><input id="cuMileage" inputmode="numeric"></div>
+
+      <div id="cuExisting" class="cu-existing hidden">
+        <div id="cuExistingInfo"></div>
+        <div id="cuRepPages" class="pages hidden"></div>
+        <div class="cu-actions">
+          <button class="secondary small" id="btnCuReplace">Replace photo</button>
+          <button class="secondary small danger" id="btnCuUndo">Undo entry</button>
         </div>
       </div>
-      <div id="cuOther" class="cu-fields">
-        <label>Category</label><select id="cuCategory"></select>
-        <label>Note</label><input id="cuNote" placeholder="What was it? (needed if the receipt isn't obvious)">
+
+      <div id="cuEntry">
+        <div class="cu-kind">
+          <label class="inl"><input type="radio" name="cuKind" value="Gas" style="width:auto"> Gas</label>
+          <label class="inl"><input type="radio" name="cuKind" value="Other" style="width:auto"> Purchase</label>
+        </div>
+        <button class="photo-btn" id="btnCuPhoto">Photo / scan of receipt</button>
+        <div id="cuPages" class="pages hidden"></div>
+        <button class="change" id="btnCuReplaced">Use a replaced receipt</button>
+        <p id="cuAi" class="cu-ai"></p>
+        <div id="cuGas" class="cu-fields">
+          <label>Vehicle</label><select id="cuCar"></select>
+          <input id="cuOtherCar" class="hidden" placeholder="Describe the vehicle (e.g. Avis rental)">
+          <div class="cu-row">
+            <div><label>Gallons</label><input id="cuGallons" inputmode="decimal"></div>
+            <div><label>Mileage (written on receipt)</label><input id="cuMileage" inputmode="numeric"></div>
+          </div>
+          <div id="cuExtras"></div>
+          <p id="cuExtrasSum" class="split-left"></p>
+          <button class="change" id="btnCuExtra">+ Something else on this receipt</button>
+        </div>
+        <div id="cuOther" class="cu-fields">
+          <label>Category</label><select id="cuCategory"></select>
+          <label>Note</label><input id="cuNote" placeholder="What was it? (needed if the receipt isn't obvious)">
+        </div>
       </div>
       <p id="cuMsg" class="msg"></p>
       <div class="cu-actions">
@@ -228,8 +363,8 @@
 
     <div class="step">
       <div class="step-title">1.  Receipt</div>
-      <button class="photo-btn" data-photo="receipt">Take photo</button>
-      <img id="receiptThumb" class="thumb hidden" alt="">
+      <button class="photo-btn" id="btnPurPhoto">Take photo</button>
+      <div id="purPages" class="pages hidden"></div>
       <div class="reading" data-field="total" data-label="Total" data-money="1"></div>
       <div id="unclearItems"></div>
     </div>
@@ -256,6 +391,57 @@
     <button class="secondary" data-back>Cancel</button>
   </section>
 </main>
+
+<!-- Photo viewer -->
+<div id="viewer" class="overlay hidden" role="dialog" aria-modal="true">
+  <div class="ov-bar">
+    <span id="viewerTitle"></span>
+    <span class="ov-right">
+      <a id="viewerFull" href="#" target="_blank" rel="noopener">Open full size</a>
+      <button class="ov-close" id="viewerClose" aria-label="Close">&times;</button>
+    </span>
+  </div>
+  <div id="viewerBody" class="ov-body"></div>
+  <div id="viewerNav" class="ov-nav hidden">
+    <button id="viewerPrev">&lsaquo; Prev</button>
+    <span id="viewerPos"></span>
+    <button id="viewerNext">Next &rsaquo;</button>
+  </div>
+</div>
+
+<!-- Pick a replaced receipt -->
+<div id="picker" class="overlay light hidden" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="topline"><h1>Use a replaced receipt</h1><button class="change" id="pickerClose">Close</button></div>
+    <p id="pickerHead" class="sub"></p>
+    <div id="pickerList"></div>
+    <p id="pickerMsg" class="msg"></p>
+  </div>
+</div>
+
+<!-- Low-mileage check -->
+<div id="mileCheck" class="overlay light hidden" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <h1>Quick check</h1>
+    <p id="mcText"></p>
+    <div class="mc-choices">
+      <label class="choice"><input type="radio" name="mcReason" value="rental"> Part of the last fill went into a rental or another vehicle (for example, while your car was being repaired)</label>
+      <label class="choice"><input type="radio" name="mcReason" value="misread"> The odometer was misread or mistyped (fix it)</label>
+      <label class="choice"><input type="radio" name="mcReason" value="other"> Other (add a note)</label>
+    </div>
+    <div id="mcFixWrap" class="hidden">
+      <label for="mcOdo">Correct odometer</label>
+      <input id="mcOdo" inputmode="numeric">
+    </div>
+    <div id="mcNoteWrap" class="hidden">
+      <label for="mcNote">Note</label>
+      <input id="mcNote" placeholder="What happened?">
+    </div>
+    <p id="mcMsg" class="msg"></p>
+    <button class="primary" id="mcSave">Save</button>
+    <button class="secondary" id="mcCancel">Go back</button>
+  </div>
+</div>
 
 <script src="config.js"></script>
 <script src="app.js"></script>
