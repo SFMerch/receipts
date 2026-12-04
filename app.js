@@ -680,6 +680,8 @@
   function oilDue(carId, odometer) {
     if (!gas || !carId || carId === OTHER || odometer == null) return { due: false };
     const c = findCar(carId); if (!c) return { due: false };
+    // No oil check for the box truck: diesel vehicles, or a car whose Oil Check Miles is set to "none" / 0.
+    if (c.noOilCheck || /diesel/i.test(c.fuel || '') || /^(none|off|no|0)$/i.test(String(c.oilCheckMiles == null ? '' : c.oilCheckMiles).trim())) return { due: false };
     const every = Number(c.oilCheckMiles) || setting('oilCheckMiles', 500);
     const last = c.lastOilOdometer;
     if (last != null && odometer - last < every) return { due: false };
@@ -919,9 +921,9 @@
 
   function purchaseCategories() {
     const s = loadSession();
-    // Gas and diesel only go in through the Gas screen, so the odometer step can't be skipped.
-    // DEF stays (it's bought at stores for the truck), but "Truck fuel / DEF" bought on Purchase gets flagged for review by the back end.
-    return ((s && s.categories) || []).filter(c => !/^(gas|fuel|auto fuel|gasoline|diesel)\b/i.test(c));
+    // Gas only goes in through the Gas screen (the back end already leaves Gas-screen categories off this list),
+    // so the odometer step can't be skipped.  A DEF category stays for everyone; the back end flags it for review.
+    return ((s && s.categories) || []).filter(c => !/^gas\b/i.test(c));
   }
 
   function categorySelect(selected) {
@@ -1377,12 +1379,12 @@
   const ed = { id: null, rec: null, back: null, newPages: null, newOdo: null, parts: [] };
   let editPages = null;
 
-  async function openEdit(receiptId, back) {
+  async function openEdit(receiptId, back, keepMsg) {
     ed.id = receiptId; ed.back = back || goHome; ed.newPages = null; ed.newOdo = null;
     show('screenEdit');
     $('editHead').textContent = 'Loading…';
     $('editPhotos').innerHTML = ''; $('editCharge').innerHTML = ''; $('editCandidates').innerHTML = '';
-    setMsg($('editMsg'), '');
+    if (!keepMsg) setMsg($('editMsg'), '');
     editPages.reset();
     const r = await mgmtCall('getReceipt', { receiptId: receiptId }, $('editHead'));
     if (!r) return;
@@ -1416,7 +1418,7 @@
   }
 
   function editCats(sel) {
-    const cats = ed.categories.filter(c => !/^(gas|fuel|auto fuel|gasoline|diesel)\b/i.test(c));
+    const cats = ed.categories.filter(c => !/^gas\b/i.test(c));
     return '<option value="">Choose category…</option>' + cats.map(c => '<option' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
   }
   function renderEditParts() {
@@ -1481,7 +1483,7 @@
     const r = await mgmtCall('linkReceipt', { receiptId: ed.id, chargeId: chargeId || '' }, $('editMsg'));
     if (!r) return;
     setMsg($('editMsg'), chargeId ? 'Linked.' : 'Unlinked.', true);
-    openEdit(ed.id, ed.back);
+    openEdit(ed.id, ed.back, true);
   }
   async function editSave() {
     const x = ed.rec, num = v => v.replace(/[$,\s]/g, '');
@@ -1518,7 +1520,7 @@
     if (!r) return;
     Object.keys(photoCache).forEach(k => delete photoCache[k]);
     setMsg($('editMsg'), 'Saved.' + (editPages.done || ed.newOdo ? '  The old photo is in the Replaced folder' + (r.replacedName ? ' as "' + r.replacedName + '"' : '') + '.' : ''), true);
-    openEdit(ed.id, ed.back);
+    openEdit(ed.id, ed.back, true);
   }
   async function editDelete() {
     if (!confirm('Delete this entry?  Its photos move to the Replaced folder, and the card charge goes back to needing a receipt.')) return;
@@ -1680,7 +1682,7 @@
     cu.data = r;
     $('cuCar').innerHTML = r.cars.map(c => '<option value="' + esc(c.id) + '">' + esc(c.label) + '</option>').join('') +
       '<option value="__other">Not an SFM vehicle (rental, etc.)</option><option value="">Unknown vehicle</option>';
-    const cats = (r.categories || []).filter(c => !/^(gas|fuel|auto fuel|gasoline|diesel)\b/i.test(c));
+    const cats = (r.categories || []).filter(c => !/^gas\b/i.test(c));
     $('cuCategory').innerHTML = cats.map(c => '<option>' + esc(c) + '</option>').join('');
   }
 
